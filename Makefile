@@ -1,0 +1,34 @@
+.RECIPEPREFIX = >
+BUILD   := build
+CC      := arm-none-eabi-gcc
+OBJCOPY := arm-none-eabi-objcopy
+SIZE    := arm-none-eabi-size
+
+CFLAGS  := -mcpu=cortex-m3 -mthumb -Os -g -ffreestanding -ffunction-sections -fdata-sections \
+           -std=c11 -Wall -Wextra -Werror -Wconversion -Icommon
+LDFLAGS := -nostartfiles -Wl,--gc-sections
+
+COMMON  := startup/startup_stm32f103.c common/rcc.c common/gpio.c common/systick.c
+
+.PHONY: app clean
+app: $(BUILD)/app.bin
+
+$(BUILD)/app.elf: app/main.c $(COMMON) linker/app.ld | $(BUILD)
+> $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/app.ld -Wl,-Map=$(BUILD)/app.map -o $@ app/main.c $(COMMON)
+> $(SIZE) $@
+
+$(BUILD)/%.bin: $(BUILD)/%.elf
+> $(OBJCOPY) -O binary $< $@
+
+$(BUILD):
+> mkdir -p $@
+
+clean:
+> rm -rf $(BUILD)
+
+.PHONY: boot
+boot: $(BUILD)/boot.bin
+
+$(BUILD)/boot.elf: bootloader/main.c startup/startup_stm32f103.c common/gpio.c linker/bootloader.ld | $(BUILD)
+> $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/boot.map -o $@ bootloader/main.c startup/startup_stm32f103.c common/gpio.c
+> $(SIZE) $@
