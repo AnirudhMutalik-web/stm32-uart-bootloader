@@ -42,3 +42,13 @@ flashtest: $(BUILD)/flashtest.bin
 $(BUILD)/flashtest.elf: $(FT_SRC) linker/bootloader.ld | $(BUILD)
 > $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/flashtest.map -o $@ $(FT_SRC)
 > $(SIZE) $@
+
+CT_SRC := bootloader/crctest.c startup/startup_stm32f103.c common/gpio.c common/systick.c \
+          common/uart.c common/ringbuf.c common/crc32.c
+
+.PHONY: crctest
+crctest: $(BUILD)/crctest.bin
+
+$(BUILD)/crctest.elf: $(CT_SRC) linker/bootloader.ld | $(BUILD)
+> $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/crctest.map -o $@ $(CT_SRC)
+> $(SIZE) $@
