@@ -52,3 +52,13 @@ crctest: $(BUILD)/crctest.bin
 $(BUILD)/crctest.elf: $(CT_SRC) linker/bootloader.ld | $(BUILD)
 > $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/crctest.map -o $@ $(CT_SRC)
 > $(SIZE) $@
+
+PT_SRC := bootloader/pingtest.c startup/startup_stm32f103.c common/rcc.c common/gpio.c common/systick.c \
+          common/uart.c common/ringbuf.c common/crc32.c common/proto.c
+
+.PHONY: pingtest
+pingtest: $(BUILD)/pingtest.bin
+
+$(BUILD)/pingtest.elf: $(PT_SRC) linker/bootloader.ld | $(BUILD)
+> $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/pingtest.map -o $@ $(PT_SRC)
+> $(SIZE) $@
