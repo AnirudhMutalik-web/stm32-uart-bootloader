@@ -105,6 +105,17 @@ typedef struct {
 #define FLASH_ACR_LATENCY_MASK (7u << 0)
 #define FLASH_ACR_LATENCY_2    (2u << 0)
 #define FLASH_ACR_PRFTBE       (1u << 4)
+/* FLASH control and status bits (RM0008 ch. 3) */
+#define FLASH_KEY1        0x45670123u
+#define FLASH_KEY2        0xCDEF89ABu
+#define FLASH_SR_BSY      (1u << 0)
+#define FLASH_SR_PGERR    (1u << 2)
+#define FLASH_SR_WRPRTERR (1u << 4)
+#define FLASH_SR_EOP      (1u << 5)
+#define FLASH_CR_PG       (1u << 0)
+#define FLASH_CR_PER      (1u << 1)
+#define FLASH_CR_STRT     (1u << 6)
+#define FLASH_CR_LOCK     (1u << 7)
 /* SysTick CTRL bits */
 #define SYSTICK_CTRL_ENABLE    (1u << 0)
 #define SYSTICK_CTRL_TICKINT   (1u << 1)

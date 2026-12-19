@@ -32,3 +32,13 @@ boot: $(BUILD)/boot.bin
 $(BUILD)/boot.elf: bootloader/main.c startup/startup_stm32f103.c common/gpio.c linker/bootloader.ld | $(BUILD)
 > $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/boot.map -o $@ bootloader/main.c startup/startup_stm32f103.c common/gpio.c
 > $(SIZE) $@
+
+FT_SRC := bootloader/flashtest.c startup/startup_stm32f103.c common/gpio.c common/systick.c \
+          common/uart.c common/ringbuf.c common/flash.c
+
+.PHONY: flashtest
+flashtest: $(BUILD)/flashtest.bin
+
+$(BUILD)/flashtest.elf: $(FT_SRC) linker/bootloader.ld | $(BUILD)
+> $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/flashtest.map -o $@ $(FT_SRC)
+> $(SIZE) $@
