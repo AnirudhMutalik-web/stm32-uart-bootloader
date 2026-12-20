@@ -1,5 +1,7 @@
 # Bare-Metal STM32F103 UART Bootloader
 
+[![CI](https://github.com/AnirudhMutalik-web/stm32-uart-bootloader/actions/workflows/ci.yml/badge.svg)](https://github.com/AnirudhMutalik-web/stm32-uart-bootloader/actions/workflows/ci.yml)
+
 Bare-metal UART bootloader with `FWI1` image validation, CRC32 checking, and interrupted-update recovery for the STM32F103 Blue Pill (freestanding C11, no HAL/CMSIS, 64 KB flash / 20 KB RAM).
 
 ## Hardware & Status LED
