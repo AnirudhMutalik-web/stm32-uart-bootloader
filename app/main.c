@@ -1,5 +1,5 @@
 /* Milestone 1 test app: blinks the onboard LED (PC13) once per second.
- * Linked to run from 0x08004000, started by the bootloader. */
+ * Linked to run from 0x08004200, started by the bootloader. */
 #include <stdint.h>
 #include "rcc.h"
 #include "systick.h"

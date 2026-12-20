@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi gcc make python3
+
+      - name: Build all firmware targets
+        run: make boot app flashtest crctest pingtest
+
+      - name: Check flash size limits
+        run: |
+          BOOT_SIZE=$(stat -c%s build/boot.bin)
+          APP_SIZE=$(stat -c%s build/app.bin)
+          echo "boot.bin: ${BOOT_SIZE} / 16384 bytes"
+          echo "app.bin: ${APP_SIZE} / 47616 bytes"
+          test "${BOOT_SIZE}" -le 16384
+          test "${APP_SIZE}" -le 47616
+
+      - name: Build host test tools
+        run: |
+          mkdir -p build/host
+          gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Icommon tests/crc32_file.c common/crc32.c -o build/crc32_file
+          gcc -std=c11 -Wall -Wextra -Werror -Wconversion -Icommon tests/image_tool.c common/image.c common/crc32.c -o build/host/image_tool
+
+      - name: Run host tests and syntax checks
+        run: |
+          python3 tests/check_crc.py
+          python3 tests/diff_c_vs_py.py
+          python3 tests/check_image.py
+          python3 -m py_compile tools/*.py
