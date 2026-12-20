@@ -26,11 +26,14 @@ $(BUILD):
 clean:
 > rm -rf $(BUILD)
 
+BOOT_SRC := bootloader/main.c startup/startup_stm32f103.c common/gpio.c common/systick.c \
+            common/uart.c common/ringbuf.c common/crc32.c common/image.c
+
 .PHONY: boot
 boot: $(BUILD)/boot.bin
 
-$(BUILD)/boot.elf: bootloader/main.c startup/startup_stm32f103.c common/gpio.c linker/bootloader.ld | $(BUILD)
-> $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/boot.map -o $@ bootloader/main.c startup/startup_stm32f103.c common/gpio.c
+$(BUILD)/boot.elf: $(BOOT_SRC) linker/bootloader.ld | $(BUILD)
+> $(CC) $(CFLAGS) $(LDFLAGS) -Wl,-T,linker/bootloader.ld -Wl,-Map=$(BUILD)/boot.map -o $@ $(BOOT_SRC)
 > $(SIZE) $@
 
 FT_SRC := bootloader/flashtest.c startup/startup_stm32f103.c common/gpio.c common/systick.c \
