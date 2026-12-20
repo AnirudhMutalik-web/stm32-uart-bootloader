@@ -62,6 +62,7 @@ On Windows (`BOOT0 = 0`, requires `pyserial`; close PuTTY first):
 ```powershell
 python tools\upload.py COM3 app.bin
 python tools\upload.py COM3 app.bin --abort-after 4   # simulate interrupted update
+python tools\upload.py COM3 app.bin --bad-crc       # test: a wrong CRC must be refused
 ```
 
 Flash `build/boot.bin` to `0x08000000` with STM32CubeProgrammer (`BOOT0 = 1`, UART, `COM3`, `57600`, Even parity). Monitor logs in PuTTY (`COM3`, `115200`, 8N1).
@@ -78,10 +79,11 @@ Flash `build/boot.bin` to `0x08000000` with STM32CubeProgrammer (`BOOT0 = 1`, UA
 - Protocol: PING/ECHO 0..68 bytes, repeated, corrupted, bad length, unknown type, stalled frame (12/12).
 - Image check: good image runs; bad CRC and bad magic are refused (milestone 5).
 - Upload: interrupted with `--abort-after 4` -> recovery on reset -> full upload OK -> normal boot.
+- Upload with a wrong CRC (`--bad-crc`): FINISH is refused with NACK BAD_IMAGE, the update flag stays set, reset enters recovery, and a correct upload then recovers the board.
 
 ## Not tested on hardware
 - A real power pull during an upload (only simulated with `--abort-after`).
-- A wrong-CRC upload and a bad-magic image under the milestone 6 bootloader.
+- A bad-magic image under the milestone 6 bootloader (checked on milestone 5 and by the host tests).
 - Retry after packet loss on the real wire (damage was injected by Python).
 - Flash operations at 72 MHz (tested at 8 MHz), and a Blue Pill with exactly 64 KB.
 - Host-side tests cover the image check, CRC and protocol frames only. The BEGIN/DATA/FINISH logic is tested on hardware only.

@@ -81,6 +81,8 @@ def main():
     ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("--abort-after", type=int, default=0,
                     help="Stop after N DATA chunks to simulate an interrupted update")
+    ap.add_argument("--bad-crc", action="store_true",
+                    help="Send a wrong firmware CRC in BEGIN (test: the bootloader must refuse the image)")
     args = ap.parse_args()
 
     with open(args.firmware, "rb") as f:
@@ -89,6 +91,9 @@ def main():
         fw += b"\xFF" * (4 - (len(fw) % 4))
     fw_size = len(fw)
     fw_crc = zlib.crc32(fw) & 0xFFFFFFFF
+    if args.bad_crc:
+        fw_crc ^= 1
+        print("TEST MODE: sending a wrong CRC on purpose")
     print(f"Firmware: {os.path.basename(args.firmware)} ({fw_size} bytes, crc32 0x{fw_crc:08X})")
 
     parser = bp.Parser()
