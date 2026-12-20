@@ -3,29 +3,36 @@
 #include <stdint.h>
 
 /* Frame layout. Multi-byte numbers are little-endian.
- *   [0]       SOF   0xA5
- *   [1]       TYPE
- *   [2]       SEQ   the host counts up; the device copies it into its answer
- *   [3]       LEN   payload length, 0..PROTO_PAYLOAD_MAX
- *   [4..]     payload (LEN bytes)
- *   [4+LEN]   CRC32, 4 bytes, over TYPE, SEQ, LEN and the payload (not over SOF)
- * The host sends ONE frame, then waits for the answer (stop-and-wait). */
+-   [0]       SOF   0xA5
+-   [1]       TYPE
+-   [2]       SEQ   the host counts up; the device copies it into its answer
+-   [3]       LEN   payload length, 0..PROTO_PAYLOAD_MAX
+-   [4..]     payload (LEN bytes)
+-   [4+LEN]   CRC32, 4 bytes, over TYPE, SEQ, LEN and the payload (not over SOF)
+- The host sends ONE frame, then waits for the answer (stop-and-wait). */
 #define PROTO_SOF          0xA5u
-#define PROTO_PAYLOAD_MAX  68u     /* room for a 4-byte offset + 64 data bytes (milestone 5 on) */
+#define PROTO_PAYLOAD_MAX  68u     /* room for a 4-byte offset + 64 data bytes */
 #define PROTO_FRAME_MAX    76u     /* 1 + 3 + 68 + 4 : always smaller than the 128-byte UART ring */
 #define PROTO_GAP_MS       100u    /* a frame that stalls this long is dropped */
 
 /* Frame types: host to device */
 #define PROTO_T_PING   0x01u       /* empty payload. Answer: ACK with 2 bytes: protocol version, 0 */
 #define PROTO_T_ECHO   0x02u       /* any payload. Answer: ACK with the same payload */
+#define PROTO_T_BEGIN  0x10u       /* 8 bytes: fw_size (u32), fw_crc32 (u32). Sets flag, erases app */
+#define PROTO_T_DATA   0x11u       /* 4-byte offset (u32) + 2..64 data bytes (even length) */
+#define PROTO_T_FINISH 0x12u       /* empty payload. Writes header last, validates, clears flag */
 /* Frame types: device to host */
 #define PROTO_T_ACK    0x06u
 #define PROTO_T_NACK   0x15u       /* payload: 1 reason byte */
 
-#define PROTO_VERSION      1u
+#define PROTO_VERSION        1u
 #define PROTO_NACK_BAD_CRC   1u
 #define PROTO_NACK_BAD_LEN   2u
 #define PROTO_NACK_BAD_TYPE  3u
+#define PROTO_NACK_BAD_STATE 4u
+#define PROTO_NACK_BAD_ARG   5u
+#define PROTO_NACK_FLASH     6u
+#define PROTO_NACK_BAD_IMAGE 7u
 
 typedef enum {
     PROTO_RX_WAIT_SOF = 0,

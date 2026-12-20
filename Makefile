@@ -27,7 +27,7 @@ clean:
 > rm -rf $(BUILD)
 
 BOOT_SRC := bootloader/main.c startup/startup_stm32f103.c common/gpio.c common/systick.c \
-            common/uart.c common/ringbuf.c common/crc32.c common/image.c
+            common/uart.c common/ringbuf.c common/crc32.c common/image.c common/flash.c common/flag.c common/proto.c
 
 .PHONY: boot
 boot: $(BUILD)/boot.bin
