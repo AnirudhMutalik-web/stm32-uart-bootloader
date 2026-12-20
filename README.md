@@ -65,3 +65,23 @@ python tools\upload.py COM3 app.bin --abort-after 4   # simulate interrupted upd
 ```
 
 Flash `build/boot.bin` to `0x08000000` with STM32CubeProgrammer (`BOOT0 = 1`, UART, `COM3`, `57600`, Even parity). Monitor logs in PuTTY (`COM3`, `115200`, 8N1).
+
+## Design limits
+- **Single slot, no rollback.** An update overwrites the only app. If it fails, the bootloader stays in recovery and waits for a new upload. The old app is not kept.
+- **CRC32 detects accidental damage. It is not security.** There is no signing, encryption or authentication: anyone with UART access can replace the firmware. Readout protection is not enabled.
+- **Only the first 64 KB of flash is used**, so it fits every Blue Pill, including ones that carry 128 KB.
+
+## Tested on hardware (Blue Pill, device ID 0x410)
+- Bootloader jump with VTOR, app runs (LED).
+- Flash driver: erase, program, read back, refusals (25/25).
+- CRC32 on the chip matches Python zlib.
+- Protocol: PING/ECHO 0..68 bytes, repeated, corrupted, bad length, unknown type, stalled frame (12/12).
+- Image check: good image runs; bad CRC and bad magic are refused (milestone 5).
+- Upload: interrupted with `--abort-after 4` -> recovery on reset -> full upload OK -> normal boot.
+
+## Not tested on hardware
+- A real power pull during an upload (only simulated with `--abort-after`).
+- A wrong-CRC upload and a bad-magic image under the milestone 6 bootloader.
+- Retry after packet loss on the real wire (damage was injected by Python).
+- Flash operations at 72 MHz (tested at 8 MHz), and a Blue Pill with exactly 64 KB.
+- Host-side tests cover the image check, CRC and protocol frames only. The BEGIN/DATA/FINISH logic is tested on hardware only.
