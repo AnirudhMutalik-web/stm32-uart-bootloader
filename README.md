@@ -89,3 +89,13 @@ Flash `build/boot.bin` to `0x08000000` with STM32CubeProgrammer (`BOOT0 = 1`, UA
 - Retry after packet loss on the real wire (damage was injected by Python).
 - Flash operations at 72 MHz (tested at 8 MHz), and a Blue Pill with exactly 64 KB.
 - Host-side tests cover the image check, CRC and protocol frames only. The BEGIN/DATA/FINISH logic is tested on hardware only.
+
+## Wiring and boot modes
+- Adapter RX to `PA9` (board TX), adapter TX to `PA10` (board RX), common GND. In the tested setup the board was powered through the adapter.
+- `BOOT0 = 1` + reset: the chip's built-in ROM bootloader is used to flash `boot.bin` (CubeProgrammer, UART, 57600, even parity).
+- `BOOT0 = 0` + reset: runs this bootloader, which waits 2 s for a host and then starts the app.
+
+## Notes
+- After a successful upload the app starts immediately. The 3 quick flashes happen only on the timed boot path.
+- `upload.py` takes the raw `app.bin` and the bootloader writes the header itself. `tools/mkimage.py` builds a ready-made header + firmware image only for flashing with CubeProgrammer at `0x08004000`.
+- All hardware results are from one Blue Pill (device ID 0x410, reports 128 KB flash). Only the first 64 KB is used.
